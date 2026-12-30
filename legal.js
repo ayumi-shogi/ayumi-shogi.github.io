@@ -1,6 +1,6 @@
 // 利用規約 and プライバシーポリシー. One text for the app and for the web pages: tools/legal.mjs writes terms.html and privacy.html from it.
 // Each part: [title, line, line, …]; a line that is a list becomes bullet points.
-export const DATE = '2026年12月30日';
+export const DATE = '2026年12月31日';
 const mailLine = m => m ? `お問い合わせ：${m}` : 'お問い合わせ先は、準備中です。';
 export const terms = ({ mail } = {}) => [
   ['この規約について', 'この規約は、将棋アプリ「歩み将棋」（ブラウザ版・Android版）を使うときの約束です。使いはじめた時点で、この規約に同意したものとします。'],
