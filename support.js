@@ -13,6 +13,7 @@ const soon = () => toast('アプリを公開したら、使えるようになる
 const mailTo = (to, sub) => `mailto:${to}?subject=${encodeURIComponent(sub)}`;
 async function tell() { if (!out && !(claude && !store && CONFIG.site)) return soon(); const t = `無料の将棋アプリ「歩み将棋」。駒の動かし方から、AIとの対局、詰将棋まで、一歩ずつ強くなれるよ。\n${here}`; try { if (window.IppoHost?.share?.(t)) return; } catch {} if (navigator.share) try { await navigator.share({ text: t }); return; } catch (e) { if (e.name === 'AbortError') return; } copy(t); }
 export function render(root, arg, page) {
+  if (CONFIG.off || (page === 'testers' && !CONFIG.testers)) return back('me');   // an old link: nothing to show here
   if (page === 'testers') return testers(root);
   const pay = money || (claude && !store);
   add(root, [head('開発を応援する', () => back('me')), h('div.say', ippo('joy', true), h('div.bub', rich('「歩み将棋」は、**ぜんぶ無料**。課金はないよ。\n気に入ってくれたら、応援してくれるとうれしいな！'))),
