@@ -1,0 +1,17 @@
+// Reading and writing game records (KIF, CSA, SFEN/USI).
+import { START, HANDICAPS, fromSfen, apply, legalMoves, toUsi, fromUsi, notation, sq, NAME, ZEN, KAN } from './rules.js';
+const KN = { 歩: 'P', 香: 'L', 桂: 'N', 銀: 'S', 金: 'G', 角: 'B', 飛: 'R', 玉: 'K', 王: 'K', と: '+P', 成香: '+L', 成桂: '+N', 成銀: '+S', 馬: '+B', 龍: '+R', 竜: '+R' }, KF = { ...NAME, '+R': '龍' };
+export function toKif(g, base, names) {
+  let st = fromSfen(base), prev = null; const d = new Date(g.at), hc = HANDICAPS.find(x => x.sfen === base), out = [`開始日時：${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`, `手合割：${!hc || hc.id === 'none' ? '平手' : hc.name}`, `先手：${names[0]}`, `後手：${names[1]}`, '手数----指手---------'];
+  g.moves.forEach((u, i) => { const m = fromUsi(u), t = m.drop || st.board[m.from].t, to = m.to === prev ? '同　' : ZEN[m.to % 9] + KAN[m.to / 9 | 0]; out.push(`${String(i + 1).padStart(4)} ${to}${KF[t]}${m.drop ? '打' : (m.promote ? '成' : '') + `(${9 - m.from % 9}${(m.from / 9 | 0) + 1})`}`); st = apply(st, m); prev = m.to; }); if (g.w != null) out.push(`${String(g.moves.length + 1).padStart(4)} ${g.w < 0 ? '千日手' : '投了'}`); return out.join('\n') + '\n';
+}
+// returns { base, moves:[usi] } or throws a readable error
+export function parse(txt) {
+  txt = txt.replace(/\r/g, '').trim(); if (!txt) throw new Error('棋譜が空です'); let base = START, moves = []; const run = list => { let st = fromSfen(base); const out = []; for (const u of list) { const m = legalMoves(st, true, true).find(x => toUsi(x) === u); if (!m) throw new Error(`${out.length + 1}手目が読みとれませんでした`); out.push(u); st = apply(st, m); } return { base, moves: out }; };
+  let m = txt.match(/(?:position\s+)?(startpos|sfen\s+\S+\s+[bw]\s+\S+(?:\s+\d+)?)(?:\s+moves\s+(.+))?/); if (m) { if (m[1] !== 'startpos') base = m[1].replace(/^sfen\s+/, '').split(' ').slice(0, 3).join(' ') + ' 1'; return run((m[2] || '').split(/\s+/).filter(Boolean)); }
+  if (/^[1-9a-iPLNSGBR*+\s]+$/.test(txt) && /^[1-9PLNSGBR][a-i*][1-9]/.test(txt)) return run(txt.split(/\s+/));
+  if (/^[+-]\d{4}[A-Z]{2}/m.test(txt)) { let st = fromSfen(base); const C = { FU: 'P', KY: 'L', KE: 'N', GI: 'S', KI: 'G', KA: 'B', HI: 'R', OU: 'K', TO: '+P', NY: '+L', NK: '+N', NG: '+S', UM: '+B', RY: '+R' }; for (const [, f, t, p] of txt.matchAll(/^[+-](\d\d)(\d\d)([A-Z]{2})/gm)) { const s = x => x[0] + 'abcdefghi'[x[1] - 1], k = C[p]; let u; if (f === '00') u = `${k}*${s(t)}`; else { const q = st.board[(f[1] - 1) * 9 + 9 - f[0]]; u = s(f) + s(t) + (q && q.t !== k && k[0] === '+' ? '+' : ''); } moves.push(u); st = apply(st, fromUsi(u)); } return run(moves); }
+  const hc = txt.match(/手合割[:：]\s*(\S+)/); if (hc && hc[1] !== '平手') { const x = HANDICAPS.find(y => y.name === hc[1] || y.name.replace('二', '2') === hc[1]); if (x) base = x.sfen; } let prev = null;
+  for (const [, , to, p, drop, pro, fr] of txt.matchAll(/^\s*(\d+)\s+(同\s*　?|[１-９1-9][一二三四五六七八九])\s*(成香|成桂|成銀|歩|香|桂|銀|金|角|飛|玉|王|と|馬|龍|竜)(?:(打)|(成)?\s*\((\d\d)\))/gm)) { let t; if (to[0] === '同') t = prev; else { const f = '１２３４５６７８９'.indexOf(to[0]) + 1 || +to[0]; t = f + 'abcdefghi'[KAN.indexOf(to[1])]; } moves.push(drop ? `${KN[p]}*${t}` : fr[0] + 'abcdefghi'[fr[1] - 1] + t + (pro ? '+' : '')); prev = t; }
+  if (!moves.length) throw new Error('KIF・CSA・SFENの棋譜を貼り付けてください'); return run(moves);
+}

@@ -1,0 +1,14 @@
+// Rules and glossary.
+import { h, add, head, rich } from './ui.js';
+import { komaEl, Board } from './board.js';
+import { setup, targets, NAME, LONG, idx } from './rules.js';
+import { back } from './app.js';
+import { WORDS } from './words.js';
+const MV = [['K', '周りの8マスへ1つずつ。取られたら負け。'], ['R', 'たて・よこに、どこまでも。', '+R', '飛車の動き＋ななめに1マス。'], ['B', 'ななめに、どこまでも。', '+B', '角の動き＋たて・よこに1マス。'], ['G', '前・ななめ前・横・後ろに1マス。成れない。'], ['S', '前・ななめ前・ななめ後ろに1マス。', '+S', '金と同じ。'], ['N', '2マス前の左右へジャンプ。', '+N', '金と同じ。'], ['L', '前にどこまでも。', '+L', '金と同じ。'], ['P', '前に1マス。', '+P', '金と同じ。']];
+const small = t => { const st = setup((t[0] === '+' ? '+' : '') + t.replace('+', '') + (t === 'N' ? '5f' : '5e')), at = idx(t === 'N' ? '5f' : '5e'), hit = new Set(targets(st.board, at)); return h('div.mvd', [...Array(25)].map((_, n) => { const r = 2 + (n / 5 | 0), c = 2 + n % 5, i = r * 9 + c; return h('i', { class: i === at ? 'me' : hit.has(i) ? 'hit' : '' }, i === at ? komaEl(t, 0) : null); })); };
+export function render(root, arg, name) {
+  if (name === 'words') return words(root); const H = t => h('h2.gh', t), P = t => rich(t, 'p'), U = a => h('ul.note', a.map(t => rich(t, 'li')));
+  add(root, [head('将棋のルール', () => history.length > 1 ? history.back() : back('learn')), H('勝ち負け'), P('相手の玉（王）をつかまえたら勝ち。次に玉を取れる状態を**王手**、どうやっても助からない状態を**詰み**といいます。'), H('駒の動かし方'), P('緑のマスに動けます。飛車・角・香は、途中の駒を飛びこえられません。'), h('div.mvs', MV.map(([a, d, b, e]) => h('div.card', [[a, d], [b, e]].filter(x => x[0]).map(([k, t]) => h('div.mr', small(k), h('p', h('b', k === 'K' ? '玉（王）' : LONG[k] + (k[0] === '+' && LONG[k] !== NAME[k] ? '' : '')), t)))))),
+    H('取る・成る・打つ'), U(['動ける先に相手の駒がいたら**取れる**。取った駒は自分の持ち駒になる。', '奥の3段（敵陣）に入る・中で動く・出るときに**成れる**。金と玉は成れない。', '持ち駒は、自分の番に空いているマスへ**打てる**。打つのも1手。']), H('符号の読み方'), U(['**▲**は先手、**△**は後手の手。', '「7六歩」は、右から7列目・上から6段目へ歩を動かす手。', '**同**＝直前と同じマス、**打**＝持ち駒を打つ、**成**＝成る、**不成**＝成らない。', '同じ種類の駒が2枚行けるときは、**右・左・上・引・寄・直**で区別する。']), H('反則'), U(['**二歩**：同じ列に自分の歩を2枚置く。', '**打ち歩詰め**：歩を打って詰ませる。', '**行き所のない駒**：もう動けない場所に歩・香・桂を置く。', '**王手放置**：玉が取られる状態をほうっておく。', 'このアプリの対局では、王手放置だけは指せてしまいます。玉を取られたら負けなので、よく見ましょう。']), H('引き分け'), P('同じ局面が4回あらわれると**千日手**で引き分け。ただし、ずっと王手をかけていた場合は、王手をかけた側の負けです。')]);
+}
+function words(root) { const list = h('div.wd'), q = h('input', { type: 'search', id: 'wq', class: 'ta', placeholder: '言葉をさがす（ひらがなでもOK）', oninput: draw }); function draw() { const t = q.value.trim(); list.replaceChildren(...WORDS.filter(w => !t || w[0].includes(t) || w[1].includes(t) || w[2].includes(t)).sort((a, b) => a[1].localeCompare(b[1], 'ja')).map(([w, y, d, l]) => h('div.card', h('div.row', h('b', w), h('small.sub', y)), h('p', d), l && h('a', { href: '#lesson-' + l }, 'レッスンで学ぶ')))); if (!list.childElementCount) list.append(h('p.card', '見つかりませんでした。')); } add(root, [head('用語集', () => history.length > 1 ? history.back() : back('learn')), q, h('p.small.sub.mt', '解説の中で点線がついた言葉は、タップするとその場で意味が出るよ。'), list]); draw(); }
