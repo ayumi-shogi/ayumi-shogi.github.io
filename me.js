@@ -10,7 +10,7 @@ import { CAST, chara } from './chara.js';
 import { PATTERNS } from './patterns.js';
 import { MODELS } from './models.js';
 import { stamped, total } from './stamps.js';
-import { supportCard, testerCard, legalCard } from './support.js';
+import { supportCard, testerCard, legalCard, hasStats } from './support.js';
 import { hasAds } from './ads.js';
 import { priceCard } from './tickets.js';
 import { profile } from './play.js';
@@ -43,5 +43,5 @@ function version() {
   return h('div.ctr.mt', h('p.small.sub', 'バージョン 1.0' + (b ? `（${b}の版）` : '')), window.ippoCheck && btn('最新の版か確かめる', look, 's gr mt'));
 }
 function about(root) {
-  add(root, [head('このアプリについて', () => back('me')), h('div.say', ippo('joy', true), h('div.bub', '「歩み将棋」は、はじめての人が一歩ずつ強くなるための将棋アプリだよ。')), priceCard() || '', h('div.card', h('h3', 'データの扱い'), h('p.small', '学習の記録や棋譜は、お使いの端末の中に保存されます。作者が集めることはありません。' + (hasAds ? '広告を出すために、Googleが広告IDなどを使います。' : '') + (window.claude ? 'Claudeの中で開いているときは、機種を変えても続きから使えるように、あなた専用の場所にも控えを保存します（ほかの人からは見えません）。' : ''))), legalCard() || '', h('div.card', h('h3', '使っている素材'), h('ul.note.small', h('li', '将棋AI・詰将棋・問題・レッスン・イラスト・駒音・BGM：このアプリのために制作したもの'), h('li', '駒と見出しの文字：Kaisei Tokumin（SIL Open Font License 1.1）'), h('li', '本文の文字：Zen Maru Gothic（SIL Open Font License 1.1）')), h('div.row', [['Kaisei Tokumin', 'kaiseitokumin'], ['Zen Maru Gothic', 'zenmarugothic']].map(([t, f]) => h('button.btn.s.gr', { type: 'button', onclick: async () => { const x = await fetch(`licenses/OFL-${f}.txt`).then(r => r.text()).catch(() => 'https://openfontlicense.org'); sheet({ title: t, body: h('pre.lic', x), actions: [['とじる', 1, 'pri']] }); } }, `${t}の全文`)))), version(), window.claude && h('div.ctr', document.createElement('claude-share'))]);
+  add(root, [head('このアプリについて', () => back('me')), h('div.say', ippo('joy', true), h('div.bub', '「歩み将棋」は、はじめての人が一歩ずつ強くなるための将棋アプリだよ。')), priceCard() || '', h('div.card', h('h3', 'データの扱い'), h('p.small', '学習の記録や棋譜は、お使いの端末の中に保存されます。作者が集めることはありません。' + (hasStats ? 'ブラウザ版では、どのくらい使われているかを知るために、ひらかれた回数などを、Cloudflare社の「アクセス解析」で数えています。だれがひらいたかは、わかりません。' : '') + (hasAds ? '広告を出すために、Googleが広告IDなどを使います。' : '') + (window.claude ? 'Claudeの中で開いているときは、機種を変えても続きから使えるように、あなた専用の場所にも控えを保存します（ほかの人からは見えません）。' : ''))), legalCard() || '', h('div.card', h('h3', '使っている素材'), h('ul.note.small', h('li', '将棋AI・詰将棋・問題・レッスン・イラスト・駒音・BGM：このアプリのために制作したもの'), h('li', '駒と見出しの文字：Kaisei Tokumin（SIL Open Font License 1.1）'), h('li', '本文の文字：Zen Maru Gothic（SIL Open Font License 1.1）')), h('div.row', [['Kaisei Tokumin', 'kaiseitokumin'], ['Zen Maru Gothic', 'zenmarugothic']].map(([t, f]) => h('button.btn.s.gr', { type: 'button', onclick: async () => { const x = await fetch(`licenses/OFL-${f}.txt`).then(r => r.text()).catch(() => 'https://openfontlicense.org'); sheet({ title: t, body: h('pre.lic', x), actions: [['とじる', 1, 'pri']] }); } }, `${t}の全文`)))), version(), window.claude && h('div.ctr', document.createElement('claude-share'))]);
 }

@@ -12,6 +12,7 @@ export const CONFIG = {
   play: '',               // Google Playで公開したら、そのページのアドレス。「Android版」のボタンが出る
   net: '',                // 友だち対戦のサーバーのアドレス（server フォルダの中身を置いた場所）。空の間は、友だち対戦のボタンが出ない
   soon: true,              // 友だち対戦をまだ開けていない間、「準備中」と出す（net を入れたら自動で消える）
+  stats: 'a9205d78b1e74577bf0d1b605614119a',   // アクセス解析（Cloudflare Web Analytics）の番号。ページにそのまま出るもので、かくさなくていい。空にすると、数えるのも、その説明も止まる
 
   // Android版だけで使うもの
   storeSupport: '',       // GitHub Sponsorsのアドレス。はじめは空。足すときは、更新として審査に出す

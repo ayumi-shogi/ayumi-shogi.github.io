@@ -1,6 +1,6 @@
 // 利用規約 and プライバシーポリシー. One text for the app and for the web pages: tools/legal.mjs writes terms.html and privacy.html from it.
 // Each part: [title, line, line, …]; a line that is a list becomes bullet points.
-export const DATE = '2026年12月31日', NETDATE = '';   // NETDATE: the day 友だち対戦 went public. It has to be filled in (and DATE with it) before a version with a server address is published; tools/web.sh checks that.
+export const DATE = '2026年12月31日', PDATE = '2027年1月1日', NETDATE = '';   // the last change of the terms (DATE) and of the privacy policy (PDATE). NETDATE: the day 友だち対戦 went public. It has to be filled in (and DATE and PDATE with it) before a version with a server address is published; tools/web.sh checks that.
 const mailLine = m => m ? `お問い合わせ：${m}` : 'お問い合わせ先は、準備中です。';
 export const terms = ({ mail, net } = {}) => [
   ['この規約について', 'この規約は、将棋アプリ「歩み将棋」（ブラウザ版・Android版）を使うときの約束です。使いはじめた時点で、この規約に同意したものとします。'],
@@ -16,15 +16,17 @@ export const terms = ({ mail, net } = {}) => [
   ['規約の変更', '規約を変えるときは、いつから、どう変わるかを、このページで前もって知らせます。', '2026年12月31日：料金の説明を、ブラウザ版とAndroid版に分けました。ブラウザ版は、これまでどおり無料です。', ...(net ? [`${NETDATE}：友だち対戦の説明を足しました。`] : [])],
   ['法律と連絡先', 'この規約は、日本の法律にしたがいます。', mailLine(mail)],
 ].filter(Boolean);
-export const privacy = ({ mail, ads, net } = {}) => [
-  ['作者が集める情報', '作者が、あなたの個人情報を集めることはありません。会員登録もありません。'],
+// stats: the browser version counts how often it is opened (app/site/stats.js). What is sent was read from Cloudflare's script itself (version 2026.10.1) and from developers.cloudflare.com/speed/observatory/rum-beacon
+export const privacy = ({ mail, ads, net, stats } = {}) => [
+  ['作者が集める情報', '作者が、あなたの個人情報を集めることはありません。会員登録もありません。', ...(stats ? ['ブラウザ版では、ひらかれた回数など、だれのことかわからない数字だけを、下の「アクセス解析」で集めています。'] : [])],
   ['端末に保存する情報', `レッスンの進み具合、解いた問題、対局の棋譜、設定を、使っている端末の中に保存します。作者やほかの人に送ることはありません${net ? '（友だち対戦の対局だけは、下のとおりです）' : ''}。アプリを消すか、ブラウザのデータを消すと、いっしょに消えます。`, 'Androidのバックアップを使っている場合、この記録の控えが、あなた自身のGoogleアカウントに保存されることがあります。作者が見ることはできません。'],
+  stats && ['アクセス解析（ブラウザ版だけ）', 'ブラウザ版では、どのくらい使われているかを知るために、Cloudflare社の「Cloudflare Web Analytics」を使っています。歩み将棋をひらくと、次の情報が、あなたのブラウザからCloudflare社に送られます。', ['ひらいた日時と、歩み将棋のページのアドレス', 'ひとつ前に見ていたページのアドレス（どのサイトから来たか）', '端末、OS、ブラウザの種類とバージョン', '読みこみにかかった時間、画面の反応の速さ、使ったメモリの量など、アプリの軽さを調べるための情報'], '対局の内容、学習の記録、設定は送りません。Cookieは使いません。端末の中に何かを保存することも、保存してあるものを読みとることもありません。', '通信のときに、IPアドレスもCloudflare社に届きます。どの国からかを見分けるために使われますが、Cloudflare社は、IPアドレスを保存しないと説明しています。', 'Cloudflare社がこの情報を集計し、作者は、ひらかれた回数、国、どのサイトから来たか、端末の種類などの、まとめた数字だけを見ます。だれがひらいたかは、わかりません。アプリをよくするためと、お知らせの効果を知るために使います。', '送りたくないときは、ブラウザの広告ブロックなどで止めてもかまいません。アプリは、そのままぜんぶ使えます。', 'くわしくは、Cloudflare社の説明を見てください。', ['アクセス解析の説明：https://www.cloudflare.com/ja-jp/web-analytics/', '送られる情報の一覧（英語）：https://developers.cloudflare.com/speed/observatory/rum-beacon/', 'Cloudflare社のプライバシーポリシー：https://www.cloudflare.com/ja-jp/privacypolicy/']],
   net && ['友だち対戦で送る情報', '友だち対戦を使うときだけ、対局に必要な情報を、Cloudflare社のサーバーに送って保存します。送るのは、指した手と時刻、先手・後手や持ち時間などの設定、参加した端末を見分けるための、でたらめな文字の番号だけです。名前やメールアドレスは聞きません。', 'この情報は、さそった相手と対局を続けるためだけに使います。対局が終わってから2日、途中のままなら最後の手から7日、だれも参加しなければ3日たつと、サーバーから自動で消えます。', 'Cloudflare社は、通信を届けるためと、安全を守るために、つないだ人のIPアドレスなどを扱います。くわしくは、Cloudflare社の説明を見てください。https://www.cloudflare.com/ja-jp/privacypolicy/'],
   ads && ['広告', 'Android版では、「本気」との対局が終わったあとと、振り返りのチケットをもらうときに、Google社の「AdMob」の広告が出ます。広告を出すためと、不正を防ぐために、Google社が、広告ID、IPアドレス（そこからわかる、おおまかな場所）、端末の種類、広告を見た・押したなどの情報を集めます。作者が、この情報からあなたがだれかを知ることはありません。', '広告IDは、Androidの設定で、リセットしたり消したりできます。Google社での情報の扱いは、こちらを見てください。https://policies.google.com/technologies/ads'],
   ['配信している会社が記録する情報', 'ブラウザ版は、GitHub社の「GitHub Pages」で公開しています。GitHub社は、安全を守るために、ページをひらいた人のIPアドレスを記録することがあります。くわしくは、GitHub社の説明を見てください。https://docs.github.com/ja/site-policy/privacy-policies/github-general-privacy-statement', 'Android版をGoogle Playから入れた場合、Google社が、ダウンロード数や不具合の記録などを、個人がわからない形にまとめて、作者に見せることがあります。'],
   ['外部のページ', 'アプリのボタンから、応援ページなどの外部のページをひらくことがあります。そこで入力した情報は、そのページを運営する会社の決まりにしたがって扱われます。応援してくれた人の名前（ニックネーム）、メッセージ、金額は、作者に伝わることがあります。カードの番号などは伝わりません。'],
   ['メールをくれたとき', 'メールアドレスと、書かれている内容は、返事をするためだけに使います。'],
   ['お子さまの利用', '年齢に関係なく、作者が個人情報を集めることはありません。'],
-  ['変更について', '内容を変えるときは、このページで知らせます。'],
+  ['変更について', '内容を変えるときは、このページで知らせます。', ...(stats ? ['2027年1月1日：ブラウザ版にアクセス解析を入れたので、その説明を足しました。'] : [])],
   ['連絡先', mailLine(mail)],
 ].filter(Boolean);
