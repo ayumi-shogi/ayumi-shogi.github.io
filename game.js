@@ -15,6 +15,7 @@ import { collect, quest, questText } from './stamps.js';
 import { castleOf } from './motif.js';
 import { barSheet } from './tour.js';
 import { adReady, adShow } from './ads.js';
+import { line as tline } from './tickets.js';
 import { moveCard, adviceCard } from './cards.js';
 import { go, back } from './app.js';
 export const startOf = g => g.base || (HANDICAPS.find(x => x.id === (g.hc || 'none')) || HANDICAPS[0]).sfen;
@@ -148,7 +149,7 @@ export function render(root) {
     if (win === 1 && g.dojo != null) { (S.dojo ||= {})[g.dojo] = 1; gain(15, 'g'); }
     save(true); draw(); guide(); gauge.hidden = true; const many = g.moves.length >= 10, stp = h('div.stp'); if (ai && many) collect(S.games[0], me, base, stp).catch(e => { if (!(e instanceof E.Cancelled)) console.error(e); });
     const ad = ai && g.level > 20 && many && !adSeen && adReady(), acts = [...(many ? [['振り返りを見る', 'r', 'pri']] : []), [g.dojo != null ? 'もう一回やる' : 'もう一局', 'a', 'sub'], g.dojo != null ? ['道場にもどる', 'j', 'sub'] : ['盤を見る', 0, 'sub']]; if (ad) adSeen = true; if (win === 1 || (!ai && r.w >= 0)) cheer();
-    sheet({ title: win === 1 ? 'あなたの勝ち！' : win === -1 ? '負けちゃった…' : win === 0 || r.w < 0 ? '引き分け' : `${nameOf(r.w)}の勝ち！`, body: () => h('div', foe && win && h('div.say.foe', chara(foe.id, win === 1 ? 'oops' : 'joy'), h('div.bub', h('small', foe.name), foe.say[win === 1 ? 2 : 1])), h('div.say', ippo(win === -1 ? 'oops' : 'joy', win === 1), h('div.bub', rich(`${r.t}${r.t.endsWith('！') ? ' ' : '。'}${g.moves.length}手の対局でした。\n` + (g.dojo != null ? (win === 1 ? '有利をしっかり勝ちにつなげたね！ これができると、本番でも逆転されにくくなるよ。' : '勝ちきるのは、むずかしいよね。あわてず「取られない・詰まされない」を確認しながら、もう一回やってみよう。') : win === 1 ? (up > 0 ? `次は**Lv.${up}**に挑戦してみよう！` : 'すばらしい！ この調子でいこう。') : win === -1 ? (up < 0 ? `少しむずかしかったかな。**Lv.${-up}**で自信をつけよう。` : '負けた対局は宝物。どこで差がついたか、いっしょに見てみよう。') : 'おつかれさま！')))), stp, ad ? h('p.sub.small', 'このあと、広告が1回だけ出ます。') : many && h('p.sub.small', '「振り返り」では、大事な場面を選んで、もっと良い手と理由を説明するよ。')), wide: true, dismiss: !ad, actions: ad ? [['つぎへ', 1, 'pri']] : acts }).then(async v => {
+    sheet({ title: win === 1 ? 'あなたの勝ち！' : win === -1 ? '負けちゃった…' : win === 0 || r.w < 0 ? '引き分け' : `${nameOf(r.w)}の勝ち！`, body: () => h('div', foe && win && h('div.say.foe', chara(foe.id, win === 1 ? 'oops' : 'joy'), h('div.bub', h('small', foe.name), foe.say[win === 1 ? 2 : 1])), h('div.say', ippo(win === -1 ? 'oops' : 'joy', win === 1), h('div.bub', rich(`${r.t}${r.t.endsWith('！') ? ' ' : '。'}${g.moves.length}手の対局でした。\n` + (g.dojo != null ? (win === 1 ? '有利をしっかり勝ちにつなげたね！ これができると、本番でも逆転されにくくなるよ。' : '勝ちきるのは、むずかしいよね。あわてず「取られない・詰まされない」を確認しながら、もう一回やってみよう。') : win === 1 ? (up > 0 ? `次は**Lv.${up}**に挑戦してみよう！` : 'すばらしい！ この調子でいこう。') : win === -1 ? (up < 0 ? `少しむずかしかったかな。**Lv.${-up}**で自信をつけよう。` : '負けた対局は宝物。どこで差がついたか、いっしょに見てみよう。') : 'おつかれさま！')))), stp, ad ? h('p.sub.small', 'このあと、広告が1回だけ出ます。') : many && h('p.sub.small', '「振り返り」では、大事な場面を選んで、もっと良い手と理由を説明するよ。', tline())), wide: true, dismiss: !ad, actions: ad ? [['つぎへ', 1, 'pri']] : acts }).then(async v => {
       if (ad && alive) { await adShow(); v = alive ? await sheet({ title: 'このあと、どうする？', wide: true, actions: acts }) : null; }   // the one advertisement: after the result, before the choices
       if (!alive) return; if (v === 'j') back('dojo'); if (v === 'r') go('review-' + id); if (v === 'a') again(); });
   }

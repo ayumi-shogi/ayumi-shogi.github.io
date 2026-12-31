@@ -195,3 +195,9 @@ button.card.mk1{display:flex;align-items:center;gap:12px;width:100%;padding:12px
 .alb{display:flex;gap:10px;overflow-x:auto;margin:8px -16px 4px;padding:2px 16px 8px;scrollbar-width:none;overscroll-behavior-x:contain}.alb::-webkit-scrollbar{display:none}.alb .card{flex:none;width:138px;padding:8px;text-align:center;margin:0}.alb b{display:block;margin-top:5px;font-size:15px}.alb small{color:var(--sub);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .nms{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nms small{display:block;color:var(--sub);font-weight:700;margin-bottom:3px}.nms input{width:100%;min-width:0;font:700 16px "Ippo UI",sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px}
 .mxc{margin-top:10px}
+/* tickets for the review (Android version) */
+.rvs.tk{flex-direction:column;align-items:stretch;gap:8px;background:var(--card);border:1.5px solid var(--kin);border-radius:16px;padding:10px 14px 12px;margin:2px 0 10px}.tkh{display:flex;align-items:center;gap:8px;font-size:16px}.tkh>.ic{color:var(--kin-d,var(--kin));width:26px;height:26px}.tkh>b{flex:1}.tkh>span:last-child{font-size:15px;font-weight:700;white-space:nowrap}.tkh span b{font:800 26px/1 "Ippo Head",serif;color:var(--ai);margin:0 3px}.rvs.tk .btn{min-height:48px}.rvs.tk p{margin:0}
+.tkl{display:flex;align-items:center;gap:6px;margin:-2px 2px 8px}.tkl .ic{width:20px;height:20px}
+.prc p{margin:0 0 8px}.prc dl{margin:0}.prc dt{font-weight:800;margin-top:8px}.prc dd{margin:0;font-size:15px;line-height:1.6;color:var(--sub)}
+.adx .cd{font:800 44px/1 "Ippo Head",serif;color:var(--ai);margin:14px 0 0}
+@media(min-width:900px){.s-review .rvs.tk{margin-top:0}}

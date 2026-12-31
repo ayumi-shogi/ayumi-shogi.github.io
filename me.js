@@ -11,6 +11,7 @@ import { MODELS } from './models.js';
 import { stamped, total } from './stamps.js';
 import { supportCard, testerCard, legalCard } from './support.js';
 import { hasAds } from './ads.js';
+import { priceCard } from './tickets.js';
 import { profile } from './play.js';
 import { go, back, theme } from './app.js';
 const wins = () => S.games.filter(g => g.win === 1).length + (S.oldWins || 0), solved = () => Object.keys(S.solved).length, best = () => Math.max(0, ...Object.entries(S.lv).filter(([, v]) => v.w).map(([k]) => +k));
@@ -24,7 +25,7 @@ export function render(root, arg, name) {
   root.append(h('header.top', h('h1', 'マイページ'), h('div.sp'), h('button.btn.s', { type: 'button', onclick: () => go('set') }, icon('gear'), '設定')),
     h('div.card.prof', komaEl(r.t, 0), h('div', h('small.sub', 'いまの位'), h('b', r.name), h('div.bar.th', h('i', { style: `width:${r.to ? (S.xp - r.from) / (r.to - r.from) * 100 : 100}%` })), h('small.sub', r.to ? `あと${r.to - S.xp}で「${r.next}」` : '最高の位です'))), h('div.res.wide', h('div', h('b', streak()), h('span', '日連続')), h('div', h('b', `${done}`), h('span', `レッスン／${LESSONS.length}`)), h('div', h('b', solved()), h('span', '解いた問題')), h('div', h('b', wins()), h('span', '勝ち'))), testerCard() || '', supportCard() || '',
     h('div.card.mt', h('h3', 'がんばった日'), cal(), h('p.small.sub', '色がついた日は学んだ日。金色は「今日のメニュー」をぜんぶ達成した日。')),
-    h('h2.mt2', 'しらべる'), h('div.lnks', lk('ask', '使い方', '駒の動かし方と、画面の見かた', 'tour'), lk('book', '将棋のルール', '駒の動き・反則・符号の読み方', 'rules'), lk('star', 'しょうぎ図鑑', `囲い・手筋・詰みの形・格言（スタンプ ${stamped()}／${total()}）`, 'zukan'), lk('eye', '用語集', 'むずかしい言葉をすぐ調べる', 'words'), lk('gear', '局面を作る', '好きな局面をならべて、AIに聞く・詰みをさがす', 'edit'), lk('shield', 'このアプリについて', '使っている素材・データの扱い', 'about')),
+    h('h2.mt2', 'しらべる'), h('div.lnks', lk('ask', '使い方', '駒の動かし方と、画面の見かた', 'tour'), lk('book', '将棋のルール', '駒の動き・反則・符号の読み方', 'rules'), lk('star', 'しょうぎ図鑑', `囲い・手筋・詰みの形・格言（スタンプ ${stamped()}／${total()}）`, 'zukan'), lk('eye', '用語集', 'むずかしい言葉をすぐ調べる', 'words'), lk('gear', '局面を作る', '好きな局面をならべて、AIに聞く・詰みをさがす', 'edit'), lk('shield', 'このアプリについて', '料金・データの扱い・使っている素材', 'about')),
     h('h2.mt2', '称号'), h('div.bdg', BADGES.map(([k, t, d, f]) => { const ok = f(); return h('div', { class: ok ? 'ok' : '' }, komaEl(k, 0), h('b', t), h('small', d)); })), ...beaten());
 }
 const lk = (ic, t, d, to) => h('button', { type: 'button', onclick: () => go(to) }, icon(ic), h('span', h('b', t), h('small', d)), icon('next'));
@@ -36,5 +37,5 @@ function settings(root) {
   draw();
 }
 function about(root) {
-  add(root, [head('このアプリについて', () => back('me')), h('div.say', ippo('joy', true), h('div.bub', '「歩み将棋」は、はじめての人が一歩ずつ強くなるための将棋アプリだよ。')), h('div.card', h('h3', 'データの扱い'), h('p.small', '学習の記録や棋譜は、お使いの端末の中に保存されます。作者が集めることはありません。' + (hasAds ? '「本気」との対局のあとに1回だけ出る広告のために、広告を出すGoogleが、広告IDなどを使います。' : '') + (window.claude ? 'Claudeの中で開いているときは、機種を変えても続きから使えるように、あなた専用の場所にも控えを保存します（ほかの人からは見えません）。' : ''))), legalCard() || '', h('div.card', h('h3', '使っている素材'), h('ul.note.small', h('li', '将棋AI・詰将棋・問題・レッスン・イラスト・駒音：このアプリのために制作したもの'), h('li', '駒と見出しの文字：Kaisei Tokumin（SIL Open Font License 1.1）'), h('li', '本文の文字：Zen Maru Gothic（SIL Open Font License 1.1）')), h('div.row', [['Kaisei Tokumin', 'kaiseitokumin'], ['Zen Maru Gothic', 'zenmarugothic']].map(([t, f]) => h('button.btn.s.gr', { type: 'button', onclick: async () => { const x = await fetch(`licenses/OFL-${f}.txt`).then(r => r.text()).catch(() => 'https://openfontlicense.org'); sheet({ title: t, body: h('pre.lic', x), actions: [['とじる', 1, 'pri']] }); } }, `${t}の全文`)))), h('p.small.sub.ctr.mt', 'バージョン 1.0'), window.claude && h('div.ctr', document.createElement('claude-share'))]);
+  add(root, [head('このアプリについて', () => back('me')), h('div.say', ippo('joy', true), h('div.bub', '「歩み将棋」は、はじめての人が一歩ずつ強くなるための将棋アプリだよ。')), priceCard() || '', h('div.card', h('h3', 'データの扱い'), h('p.small', '学習の記録や棋譜は、お使いの端末の中に保存されます。作者が集めることはありません。' + (hasAds ? '広告を出すために、Googleが広告IDなどを使います。' : '') + (window.claude ? 'Claudeの中で開いているときは、機種を変えても続きから使えるように、あなた専用の場所にも控えを保存します（ほかの人からは見えません）。' : ''))), legalCard() || '', h('div.card', h('h3', '使っている素材'), h('ul.note.small', h('li', '将棋AI・詰将棋・問題・レッスン・イラスト・駒音：このアプリのために制作したもの'), h('li', '駒と見出しの文字：Kaisei Tokumin（SIL Open Font License 1.1）'), h('li', '本文の文字：Zen Maru Gothic（SIL Open Font License 1.1）')), h('div.row', [['Kaisei Tokumin', 'kaiseitokumin'], ['Zen Maru Gothic', 'zenmarugothic']].map(([t, f]) => h('button.btn.s.gr', { type: 'button', onclick: async () => { const x = await fetch(`licenses/OFL-${f}.txt`).then(r => r.text()).catch(() => 'https://openfontlicense.org'); sheet({ title: t, body: h('pre.lic', x), actions: [['とじる', 1, 'pri']] }); } }, `${t}の全文`)))), h('p.small.sub.ctr.mt', 'バージョン 1.0'), window.claude && h('div.ctr', document.createElement('claude-share'))]);
 }

@@ -7,16 +7,16 @@ import { hasAds } from './ads.js';
 import { go, back } from './app.js';
 const store = !!(window.IppoHost || window.Capacitor), claude = !!window.claude, out = !claude && !CONFIG.preview;   // out: this copy is one that people get, so the pages outside exist
 const PLAY = 'https://play.google.com/store/apps/details?id=' + CONFIG.id, money = store ? CONFIG.storeSupport : CONFIG.support, name = store ? CONFIG.storeSupportName : CONFIG.supportName, hint = store ? '' : CONFIG.supportHint || '', here = store ? PLAY : CONFIG.site || location.href.split('#')[0];
-export const supportCard = () => !CONFIG.off && h('button.card.spc', { type: 'button', onclick: () => go('support') }, ippo('joy'), h('span', h('b', '開発を応援する'), h('small', 'ぜんぶ無料のアプリです。気に入ったら、応援してね')), icon('next'));
+export const supportCard = () => !CONFIG.off && h('button.card.spc', { type: 'button', onclick: () => go('support') }, ippo('joy'), h('span', h('b', '開発を応援する'), h('small', store ? '気に入ったら、応援してくれるとうれしいです' : 'ぜんぶ無料で遊べます。気に入ったら、応援してね')), icon('next'));
 export const testerCard = () => !store && CONFIG.testers && !/iPhone|iPad/.test(navigator.userAgent) && h('button.card.spc', { type: 'button', onclick: () => go('testers') }, ippo('think'), h('span', h('b', 'Android版のテスターを募集中'), h('small', '14日間、ためしてくれる人をさがしています')), icon('next'));
 const soon = () => toast('アプリを公開したら、使えるようになるよ'), link = (href, label, cls, ic, live = out || href.startsWith('mailto:')) => live ? h('a.btn', { class: cls, href, ...(href.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noopener noreferrer' }) }, ic && icon(ic), h('span', label)) : btn(label, soon, cls, ic);
 const mailTo = (to, sub) => `mailto:${to}?subject=${encodeURIComponent(sub)}`;
-async function tell() { if (!out && !(claude && !store && CONFIG.site)) return soon(); const t = `無料の将棋アプリ「歩み将棋」。駒の動かし方から、AIとの対局、詰将棋まで、一歩ずつ強くなれるよ。\n${here}`; try { if (window.IppoHost?.share?.(t)) return; } catch {} if (navigator.share) try { await navigator.share({ text: t }); return; } catch (e) { if (e.name === 'AbortError') return; } copy(t); }
+async function tell() { if (!out && !(claude && !store && CONFIG.site)) return soon(); const t = `${store ? 'はじめての人のための' : '無料の'}将棋アプリ「歩み将棋」。駒の動かし方から、AIとの対局、詰将棋まで、一歩ずつ強くなれるよ。\n${here}`; try { if (window.IppoHost?.share?.(t)) return; } catch {} if (navigator.share) try { await navigator.share({ text: t }); return; } catch (e) { if (e.name === 'AbortError') return; } copy(t); }
 export function render(root, arg, page) {
   if (CONFIG.off || (page === 'testers' && !CONFIG.testers)) return back('me');   // an old link: nothing to show here
   if (page === 'testers') return testers(root);
   const pay = money || (claude && !store);
-  add(root, [head('開発を応援する', () => back('me')), h('div.say', ippo('joy', true), h('div.bub', rich('「歩み将棋」は、**ぜんぶ無料**。課金はないよ。\n気に入ってくれたら、応援してくれるとうれしいな！'))),
+  add(root, [head('開発を応援する', () => back('me')), h('div.say', ippo('joy', true), h('div.bub', rich(store ? '「歩み将棋」を遊んでくれて、ありがとう！\n気に入ってくれたら、応援してくれるとうれしいな。' : 'ブラウザ版の「歩み将棋」は、**ぜんぶ無料**で遊べるよ。\n気に入ってくれたら、応援してくれるとうれしいな！'))),
     pay && h('div.card.sup', h('h3', 'お金で応援する'), h('ul.note', rich('金額は自由。**1回だけでもOK**。', 'li'), rich('応援しても、しなくても、**使える機能はまったく同じ**。', 'li'), rich('18歳未満の人は、**おうちの人に相談**してからにしてね。', 'li')),
       money ? link(money, '応援ページをひらく', 'red w', 'heart', !CONFIG.preview) : h('button.btn.red.w', { type: 'button', disabled: true }, icon('heart'), h('span', '応援ページをひらく')),
       h('p.small.sub', money ? `ブラウザで「${name}」のページがひらきます。${hint}支払いはそのページの中で行うので、カードの情報などが、このアプリに入ることはありません。` : '準備中です。応援ページができたら、押せるようになります。')),
