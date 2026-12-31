@@ -147,7 +147,7 @@ body{word-break:auto-phrase}h1,h2,h3{text-wrap:balance}p,li,small,.bub{text-wrap
 .s-edit{padding-bottom:0!important}.s-edit .wrap{min-height:100%;display:flex;flex-direction:column;max-width:760px}.s-edit .foot{margin-top:auto}.s-edit .bd{max-width:max(236px,min(560px,calc((100dvh - 404px)/1.07)))}
 @media(max-height:560px) and (orientation:landscape){.s-edit .wrap{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-content:start}.s-edit .bd{grid-row:2/8;width:calc(100dvh - 92px);max-width:none}.s-edit .ltop,.s-edit .foot{grid-column:1/-1}.s-edit .edh,.s-edit .edt,.s-edit .edn{grid-column:2}}
 
-.clk{display:inline-flex;gap:6px;margin-left:2px}.s-game .msg .clk b{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:9px;background:var(--card);border:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums;color:var(--sub)}.s-game .msg .clk b.on{border-color:var(--ai);background:var(--ai-l);color:var(--ink)}.s-game .msg .clk b.low{color:var(--shu)}.clk .mk{width:12px;height:14px}
+.clk{display:inline-flex;gap:6px;margin-left:2px}.s-game .msg .clk b{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:9px;background:var(--card);border:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums;color:var(--sub)}.s-game .msg .clk b.on{border-color:var(--ai);background:var(--ai-l);color:var(--ink)}.s-game .msg .clk b.low{color:var(--shu)}.clk .mk{width:12px;height:14px}.clk .mk.w::after{inset:1.8px 1.9px 1.7px}
 
 .edz{flex:1;border:0;background:none;color:var(--ai);font-size:13.5px;font-weight:700;text-align:left;padding:4px}
 
@@ -201,3 +201,14 @@ button.card.mk1{display:flex;align-items:center;gap:12px;width:100%;padding:12px
 .prc p{margin:0 0 8px}.prc dl{margin:0}.prc dt{font-weight:800;margin-top:8px}.prc dd{margin:0;font-size:15px;line-height:1.6;color:var(--sub)}
 .adx .cd{font:800 44px/1 "Ippo Head",serif;color:var(--ai);margin:14px 0 0}
 @media(min-width:900px){.s-review .rvs.tk{margin-top:0}}
+/* 友だち対戦 */
+.ps+.card{margin-top:12px}.vsi{display:flex;gap:12px;align-items:center}.vsi .ic{width:30px;height:30px;color:var(--ai);flex:none}
+.vsl{display:flex;flex-direction:column;gap:10px}.vsu{background:var(--card2);border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:15px;font-weight:700;text-align:center;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+.vsw{display:flex;justify-content:center;gap:9px;padding:12px 0 10px}.vsw i{width:12px;height:12px;border-radius:50%;background:var(--ai);animation:vsw 1.2s ease-in-out infinite}.vsw i:nth-child(2){animation-delay:.18s}.vsw i:nth-child(3){animation-delay:.36s}@keyframes vsw{0%,60%,100%{transform:none;opacity:.35}30%{transform:translateY(-8px);opacity:1}}
+.vsf{margin:0}.vsf div{display:flex;gap:12px;padding:7px 0;line-height:1.5}.vsf div+div{border-top:1px solid var(--line)}.vsf dt{flex:none;width:5em;color:var(--sub);font-size:14px;line-height:1.7}.vsf dd{margin:0;flex:1;font-weight:700}.vsf+.tog{border-top:1px solid var(--line);margin-top:2px}.vsf+.tog+.kf{margin-top:12px}
+.vsr{margin:12px 4px}.s-vs .agr{margin-top:12px}.vsq{display:block;margin:18px auto 0;border:0;background:none;min-height:44px;padding:0 18px;color:var(--sub);text-decoration:underline;font-size:15px}
+.vsn{background:var(--ai-l);border-radius:12px;padding:7px 12px;margin:8px 2px;font-size:14px;font-weight:700;text-align:center;line-height:1.45}.vsn.off{background:var(--kin-l)}
+.tools button.hot{background:var(--kin);border-color:var(--kin) var(--kin) var(--kin-d);color:#2a1a00}
+.s-vs.foe0 .who[data-s="0"]::after,.s-vs.foe1 .who[data-s="1"]::after{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:#35b36b;border:1.5px solid var(--card);margin-left:2px}.s-vs.alone .who::after{background:var(--sub)!important;opacity:.55}
+/* 友だち対戦が開くまでの「準備中」 */
+.seg button small.soon { display: block; font-size: 10px; line-height: 1.2; font-weight: 700; opacity: .7; }

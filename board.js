@@ -64,7 +64,7 @@ export class Board {
   }
   drawTrays() {
     for (const s of [0, 1]) { const t = this.tray(s), hand = this.st.hands[s];
-      t.replaceChildren(h('span.who', h('i', { class: 'mk' + (s ? ' w' : '') }), h('b', this.o.names[s] || (s ? '後手' : '先手'))), h('div.tp', ...HAND_ORDER.filter(k => hand[k]).map(k => h('button', { type: 'button', class: 'hp' + (this.up(s) ? '' : ' r') + (this.sel && this.sel.drop === k && s === this.st.turn ? ' sel' : ''), 'data-t': k, 'data-s': s, 'aria-label': `持ち駒 ${LONG[k]} ${hand[k]}枚` }, h('span', { class: 'kw', svg: koma(k, s, this.o.style) }), hand[k] > 1 && h('em', hand[k])))));
+      t.replaceChildren(h('span.who', { 'data-s': s }, h('i', { class: 'mk' + (s ? ' w' : '') }), h('b', this.o.names[s] || (s ? '後手' : '先手'))), h('div.tp', ...HAND_ORDER.filter(k => hand[k]).map(k => h('button', { type: 'button', class: 'hp' + (this.up(s) ? '' : ' r') + (this.sel && this.sel.drop === k && s === this.st.turn ? ' sel' : ''), 'data-t': k, 'data-s': s, 'aria-label': `持ち駒 ${LONG[k]} ${hand[k]}枚` }, h('span', { class: 'kw', svg: koma(k, s, this.o.style) }), hand[k] > 1 && h('em', hand[k])))));
       t.classList.toggle('turn', this.st.turn === s && !this.o.quiet); }
   }
   danger() { this.box.querySelectorAll('.hot').forEach(e => e.remove()); this.st.board.forEach((p, i) => { if (p && this.o.can(p.s) && p.t !== 'K' && loose(this.st.board, i)) this.marksEl.append(this.markAt(i, 'hot')); }); }

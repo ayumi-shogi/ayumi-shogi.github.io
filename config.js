@@ -10,6 +10,8 @@ export const CONFIG = {
   site: 'https://ayumi-shogi.github.io/',   // ブラウザ版のアドレス
   testers: '',            // テスターを募集している間だけ書く。Googleグループのアドレス
   play: '',               // Google Playで公開したら、そのページのアドレス。「Android版」のボタンが出る
+  net: '',                // 友だち対戦のサーバーのアドレス（server フォルダの中身を置いた場所）。空の間は、友だち対戦のボタンが出ない
+  soon: true,              // 友だち対戦をまだ開けていない間、「準備中」と出す（net を入れたら自動で消える）
 
   // Android版だけで使うもの
   storeSupport: '',       // GitHub Sponsorsのアドレス。はじめは空。足すときは、更新として審査に出す

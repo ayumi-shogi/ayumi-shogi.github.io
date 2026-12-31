@@ -31,7 +31,7 @@ function testers(root) {
 }
 // Terms and privacy, readable inside the app.
 export function legal(which) {
-  const o = { mail: CONFIG.mail, ads: hasAds }, T = which === 'terms' ? ['利用規約', terms(o)] : ['プライバシーポリシー', privacy(o)];
+  const o = { mail: CONFIG.mail, ads: hasAds, net: !!CONFIG.net }, T = which === 'terms' ? ['利用規約', terms(o)] : ['プライバシーポリシー', privacy(o)];
   return sheet({ title: T[0], wide: true, body: h('div.lgl', h('p.sub', `最終更新日：${DATE}`), T[1].map(([t, ...ls]) => [h('h3', t), ls.map(l => Array.isArray(l) ? h('ul.note', l.map(x => h('li', x))) : h('p', l))])), actions: [['とじる', 1, 'pri']] });
 }
 export const legalLine = verb => !CONFIG.off && h('p.agr', verb, h('button', { type: 'button', onclick: () => legal('terms') }, '利用規約'), 'と', h('button', { type: 'button', onclick: () => legal('privacy') }, 'プライバシーポリシー'), 'に同意したことになります。');

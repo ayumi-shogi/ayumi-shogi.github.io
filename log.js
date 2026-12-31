@@ -8,7 +8,7 @@ import { parse } from './kifu.js';
 import { line as tline } from './tickets.js';
 import { go } from './app.js';
 export const TYPES = { tada: ['駒をタダで取られた', 'u4l3', 'ひもをつける'], miss: ['取れる駒を見のがした', 'u4l2', 'タダの駒を見つけよう'], mate: ['詰みを見のがした', 'u9l4', '3手詰の読み方'], king: ['自分の玉の危険に気づかなかった', 'u8l5', '受けの手筋'], fork: ['両取りのチャンスをのがした', 'u8l1', '両取り'], open: ['序盤の形がおくれた', 'u5l5', '序盤のコツ'], over: ['駒の交換で損をした', 'u4l5', '交換していいのはどんなとき？'] };
-export const vs = g => g.mode === 'ai' ? levelName(g.level) : g.mode === 'kifu' ? '読みこんだ棋譜' : g.names ? `${g.names[0]} 対 ${g.names[1]}` : '二人対戦';
+export const vs = g => g.mode === 'ai' ? levelName(g.level) : g.mode === 'net' ? '友だち対戦' : g.mode === 'kifu' ? '読みこんだ棋譜' : g.names ? `${g.names[0]} 対 ${g.names[1]}` : '二人対戦';
 export function render(root) {
   const G = S.games, ai = G.filter(g => g.mode === 'ai'), w = ai.filter(g => g.win === 1).length, l = ai.filter(g => g.win === -1).length, m = Object.entries(S.mist || {}).sort((a, b) => b[1] - a[1]).slice(0, 3), tot = m.reduce((a, x) => a + x[1], 0);
   root.append(h('header.top', h('h1', '記録'), h('div.sp'), h('button.btn.s', { type: 'button', onclick: load }, icon('plus'), '棋譜を読みこむ')));
