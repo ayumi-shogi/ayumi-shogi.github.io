@@ -1,5 +1,6 @@
 // Plays one lesson, step by step.
-import { h, btn, iconBtn, icon, rich, ask, shuffle, wait, sheet } from './ui.js';
+import { whyMate } from './analysis.js';
+import { h, btn, iconBtn, icon, rich, ask, shuffle, wait, sheet, cheer, pick, today } from './ui.js';
 import { S, save, gain, srsAdd, streak, rank } from './store.js';
 import { Board, koma, komaEl, mini } from './board.js';
 import { ippo } from './mascot.js';
@@ -30,8 +31,15 @@ const MORE = { u3l2: ['d', '守りの一手をやってみる'], u3l5: ['m1', '1
 const TRY = { u5l6: '', u6l2: 'shi', u6l4: 'ya', u6l5: 'ana', u7l2: 'bo', u7l4: 'shi', u7l5: 'naka' };   // lessons that lead straight into a game with the opening guide
 const YES = ['正解！', 'いいね！', 'そのとおり！', 'ばっちり！'], NO = ['おしい！', 'もう一度考えてみよう', 'ちょっと違うみたい'];
 
+// "今日のおさらい": six questions from finished lessons: two not seen for the longest time, the others mostly from the later chapters
+const INSIDE = new Set('u5l1_2 u5l5_5 u11l1_2 u11l1_6 u10l1_2'.split(' '));   // these only make sense inside their lesson
+function mix() {
+  const seen = l => S.lessons[l.id].rv || S.lessons[l.id].at || 0, all = COURSE.flatMap(u => u.lessons).filter(l => S.lessons[l.id]), w = new Map(all.map((l, i) => [l, i + Math.random() * 18])), old = all.slice().sort((a, b) => seen(a) - seen(b)).slice(0, 2), L = [...old, ...all.filter(l => !old.includes(l)).sort((a, b) => w.get(b) - w.get(a))], src = new Map();
+  for (let r = 0; r < 4 && src.size < 6; r++) for (const l of L) { if (src.size >= 6) break; const c = l.steps.map((s, i) => [s, i]).filter(([s, i]) => ['tap', 'move', 'mate', 'quiz'].includes(s.t) && !src.has(s) && !INSIDE.has(`${l.id}_${i}`)), b = c.filter(([s]) => s.t !== 'quiz'); if (c.length) { const [s, i] = pick(b.length && Math.random() < .7 ? b : c); src.set(s, `${l.id}_${i}`); } }
+  return src.size ? { id: 'mix', title: '今日のおさらい', steps: shuffle([...src.keys()]), mix: true, src, k: 'P' } : null;
+}
 export function render(root, id) {
-  const L = lessonById(id) || drillById(id); if (!L) { back('learn'); return; } const home = L.drill ? 'open-' + L.drill : 'learn'; let alive = true, bd = null, tok = 0;
+  const L = id === 'mix' ? mix() : lessonById(id) || drillById(id); if (!L) { back('learn'); return; } const home = L.drill ? 'open-' + L.drill : 'learn'; let alive = true, bd = null, tok = 0;
   const queue = L.steps.map(s => ({ s, again: false })); let i = 0, miss = 0, total = queue.length, done = 0; const t0 = Date.now();
   const bar = h('i', { style: 'width:0%' }), body = h('div.les'), foot = h('div.foot'); let started = false;
   root.append(h('header.ltop', iconBtn('close', 'やめる', async () => { if (!started || done === 0 || await ask('レッスンをやめる？', 'ここまでの進みは残りません。', 'やめる', 'つづける', 'red')) back(home); }), h('div.bar', { role: 'progressbar' }, bar)), body, foot);
@@ -44,7 +52,7 @@ export function render(root, id) {
     foot.className = 'foot ' + (ok ? 'ok' : 'ng'); foot.replaceChildren(h('div.vd', icon(ok ? 'check' : 'redo'), h('b', ok ? YES[Math.random() * YES.length | 0] : NO[Math.random() * NO.length | 0])), text && gloss(rich(text, 'p'), L.id), h('div.row', extra, btn(ok ? 'つづける' : 'もう一度', next, (ok ? 'grn' : 'red') + ' gr'))); foot.querySelector('.btn:last-child').focus({ preventScroll: true });
   }
   // records a miss once per step and asks the step again at the end
-  function missed() { const q = queue[i]; miss++; if (!q.m) { q.m = true; if (!L.drill && (q.s.t === 'move' || q.s.t === 'mate')) srsAdd(`l-${L.id}_${L.steps.indexOf(q.s)}`, {}); if (!q.again) { queue.push({ s: q.s, again: true }); total++; } } }
+  function missed() { const q = queue[i]; miss++; if (!q.m) { q.m = true; if (!L.drill && (q.s.t === 'move' || q.s.t === 'mate')) srsAdd(`l-${L.mix ? L.src.get(q.s) : `${L.id}_${L.steps.indexOf(q.s)}`}`, {}); if (!q.again) { queue.push({ s: q.s, again: true }); total++; } } }
   function right(text) { started = true; done++; bar.style.width = done / total * 100 + '%'; verdict(true, text, () => { i++; step(); }); }
 
   const kinds = {
@@ -96,7 +104,7 @@ export function render(root, id) {
     mate(s) {
       const st0 = place(s.b); let st = st0, left = s.n || 1, tries = 0; const b = board(st, { trays: true, names: ['攻め方', '玉方'], can: x => x === 0, onMove: play });
       async function play(m) { const my = ++tok, ok = forces(st, m, left), nx = apply(st, m); if (!await b.play(m, nx) || my !== tok || !alive) return; b.busy = true;
-        if (isMate(nx)) return right(s.why || '詰み！ どこにも逃げられないね。');
+        if (isMate(nx)) { right(s.why || '詰み！ どこにも逃げられないね。'); const w = whyMate(nx); b.clear(); b.mark(w.v.m); b.arrows(w.v.a); return; }
         if (ok) { const r = bestReply(nx, left - 2), q = apply(nx, r); await wait(300); if (my !== tok || !alive) return; b.busy = false; await b.play(r, q); st = q; left -= 2; setFoot(h('p.sub.ctr', `いい手！ あと${left}手で詰み`)); return; }
         missed(); tries++; let t = '王手になっていないよ。詰将棋は王手を続けるのがルール。'; if (inCheck(nx, 1)) { const r = bestReply(nx, Math.max(1, left - 2)); t = `王手だけど、${notation(nx, r, m.to)} で助かってしまう。`; b.arrows([[r.drop ? null : r.from, r.to, 'red']]); }
         verdict(false, t, () => { b.busy = false; st = st0; left = s.n || 1; b.show(st); b.clear(); if (tries > 1) { const a = legalMoves(st).find(x => forces(st, x, left)); if (a) b.hintMove(a, 'gold'); } setFoot(h('p.sub.ctr', '最初からやってみよう')); }); }
@@ -105,9 +113,9 @@ export function render(root, id) {
   };
   function step() { tok++; if (!alive) return; if (i >= queue.length) return finish(); const { s, again } = queue[i]; root.step = s; root.parentElement.scrollTop = 0; body.className = 'les t-' + s.t; kinds[s.t](s); if (again) body.prepend(h('p.again', icon('redo'), 'さっきの復習')); }
   function finish() {
-    bd?.destroy(); bd = null; const first = !S.lessons[L.id], perfect = miss === 0, xp = (first ? 20 : 8) + (perfect ? 10 : 0), before = rank().i; const o = S.lessons[L.id] ||= { n: 0, best: 99 }; o.n++; o.best = Math.min(o.best, miss); o.at = Date.now(); const full = gain(xp, 'l'); save(true); const up = rank().i > before, n = L.drill ? null : nextLesson(L.id), days = streak(); bar.style.width = '100%';
-    body.className = 'les fin'; body.replaceChildren(h('div.promo', h('div.flip', komaEl(L.k || 'P', 0, 'a'), komaEl(({ G: 'G', K: 'K' })[L.k] || '+' + (L.k || 'P'), 0, 'b')), ippo('joy', perfect)), h('h1', perfect ? 'ノーミスでクリア！' : L.drill ? '手順をおぼえた！' : 'レッスンクリア！'), h('p.sub', L.title), h('div.res', h('div', h('b', '+' + xp), h('span', '経験値')), h('div', h('b', miss), h('span', 'まちがい')), h('div', h('b', days), h('span', '日連続'))), up && h('p.card.up', icon('star'), `位が上がった！ いまは「${rank().name}」`), full && h('p.card.up', icon('star'), '今日のメニューを全部クリア！ +30'), L.sum && h('div.card.sum', h('h3', L.drill ? 'この戦法のコツ' : 'きょうのポイント'), h('ul', L.sum.map(t => rich(t, 'li')))), L.id in TRY && h('div.card.try', h('p.small', TRY[L.id] ? `実戦でためすと、ぐっと身につくよ。対局中に「次の目標」が出るから安心。` : '次は、自分の戦法を1つえらんでみよう。手順の練習も、対局中のガイドもあるよ。'), TRY[L.id] ? btn(`${opening(TRY[L.id]).name}で対局する`, () => newGame({ level: Math.min(20, S.reco || 1), side: '0', guide: TRY[L.id] }, true), 'red w mt', 'play') : btn('戦法をえらぶ', () => back('open'), 'gold w mt', 'learn')), L.id in MORE && btn(MORE[L.id][1], () => go('puzzle-' + MORE[L.id][0] + (MORE[L.id][0].startsWith('pat_') ? '' : '-next')), 'gold w mt', 'quiz'));
-    foot.className = 'foot'; foot.replaceChildren(h('div.row', btn(L.drill ? 'もどる' : 'コースへ', () => { showMap(); back(home); }, 'gr sub'), L.drill && !opening(L.drill).noguide ? btn('この戦法で対局', () => newGame({ level: Math.min(20, S.reco || 1), side: String(L.line.me), guide: L.drill }, true), 'gr pri') : n ? btn('次のレッスン', () => back('lesson-' + n.id), 'gr pri') : btn('対局へ', () => back('play'), 'gr pri')));
+    bd?.destroy(); bd = null; const first = !L.mix && !S.lessons[L.id], perfect = miss === 0, xp = (first ? 20 : L.mix ? 12 : 8) + (perfect ? 10 : 0), before = rank().i; if (L.mix) { S.mix = today(); for (const k of L.src.values()) S.lessons[k.split('_')[0]].rv = Date.now(); } else { const o = S.lessons[L.id] ||= { n: 0, best: 99 }; o.n++; o.best = Math.min(o.best, miss); o.at = Date.now(); } const full = gain(xp, 'l'); save(true); const up = rank().i > before, n = L.drill || L.mix ? null : nextLesson(L.id), days = streak(); bar.style.width = '100%'; if (perfect || up) cheer();
+    body.className = 'les fin'; body.replaceChildren(h('div.promo', h('div.flip', komaEl(L.k || 'P', 0, 'a'), komaEl(({ G: 'G', K: 'K' })[L.k] || '+' + (L.k || 'P'), 0, 'b')), ippo('joy', perfect)), h('h1', perfect ? 'ノーミスでクリア！' : L.mix ? 'おさらい完了！' : L.drill ? '手順をおぼえた！' : 'レッスンクリア！'), h('p.sub', L.title), h('div.res', h('div', h('b', '+' + xp), h('span', '経験値')), h('div', h('b', miss), h('span', 'まちがい')), h('div', h('b', days), h('span', '日連続'))), up && h('p.card.up', icon('star'), `位が上がった！ いまは「${rank().name}」`), full && h('p.card.up', icon('star'), '今日のメニューを全部クリア！ +30'), L.sum && h('div.card.sum', h('h3', L.drill ? 'この戦法のコツ' : 'きょうのポイント'), h('ul', L.sum.map(t => rich(t, 'li')))), L.id in TRY && h('div.card.try', h('p.small', TRY[L.id] ? `実戦でためすと、ぐっと身につくよ。対局中に「次の目標」が出るから安心。` : '次は、自分の戦法を1つえらんでみよう。手順の練習も、対局中のガイドもあるよ。'), TRY[L.id] ? btn(`${opening(TRY[L.id]).name}で対局する`, () => newGame({ level: Math.min(20, S.reco || 1), side: '0', guide: TRY[L.id] }, true), 'red w mt', 'play') : btn('戦法をえらぶ', () => back('open'), 'gold w mt', 'learn')), L.id in MORE && btn(MORE[L.id][1], () => go('puzzle-' + MORE[L.id][0] + (MORE[L.id][0].startsWith('pat_') ? '' : '-next')), 'gold w mt', 'quiz'));
+    foot.className = 'foot'; foot.replaceChildren(h('div.row', btn(L.drill || L.mix ? 'もどる' : 'コースへ', () => { if (!L.mix) showMap(); back(home); }, 'gr sub'), L.drill && !opening(L.drill).noguide ? btn('この戦法で対局', () => newGame({ level: Math.min(20, S.reco || 1), side: String(L.line.me), guide: L.drill }, true), 'gr pri') : n ? btn('次のレッスン', () => back('lesson-' + n.id), 'gr pri') : btn('対局へ', () => back('play'), 'gr pri')));
   }
   step(); return () => { alive = false; tok++; bd?.destroy(); };
 }

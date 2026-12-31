@@ -9,6 +9,7 @@ import { guardText } from './game.js';
 import { opening } from './openings.js';
 import { newGame } from './play.js';
 import { gloss } from './words.js';
+import { paint } from './cards.js';
 import { MODELS } from './models.js';
 import { go, back } from './app.js';
 const lineOf = g => opening(g.o).lines[+g.id.slice(g.o.length)], count = g => Object.keys(g.q).length, plies = g => g.mv.split(' ').length;
@@ -30,7 +31,8 @@ export function render(root, arg, name) {
   const say = t => note.replaceChildren(h('p.mtx', rich(t))), tools = (...b) => { foot.className = 'foot'; foot.replaceChildren(h('div.row', ...b)); };
 
   // what to say about a move: the words of the opening lesson, later the usual reasons
-  function words(m, nx) { const w = L.line[k] && L.line[k][1], a = w ? [w] : k < L.line.length ? [] : facts(st, m, nx, prev, mine(), k); return { t: notation(st, m, prev), a: a.slice(0, mine() ? 2 : 1), me: mine() }; }
+  function words(m, nx) { const w = L.line[k] && L.line[k][1], a = w ? [w] : k < L.line.length ? [] : facts(st, m, nx, prev, mine(), k), v = a.vis && a.vis.get(a[0]); return { t: notation(st, m, prev), a: a.slice(0, mine() ? 2 : 1), me: mine(), v: v && !v.b ? v : null, o: { before: st, m, after: nx } }; }
+  const light = c => { if (c.v) paint(bd, c.v, c.o, !c.me); };   // arrows for what the move is about; red when it is the other side's
   const row = c => h('div', { class: 'mm' + (c.me ? ' me' : '') }, h('b', c.t), h('div', c.a.map(t => gloss(rich(t, 'p')))));
   async function step(ms) { const m = find(), nx = apply(st, m), c = words(m, nx); if (!await bd.play(m, nx, ms) || !alive) return null; bd.busy = false; prev = m.to; st = nx; k++; mark(); return c; }
 
@@ -39,8 +41,8 @@ export function render(root, arg, name) {
   // one tap: the next move of the winner and the answer to it
   async function next() {
     const my = ++tok; asking = false; bd.clear(); note.replaceChildren(); foot.classList.add('off');
-    for (;;) { if (k >= mv.length) return finish(); if (k in g.q) return ask(); phase(); const own = mine(), c = await step(); if (!c || my !== tok) return; note.append(row(c)); if (own) break; await wait(250); if (my !== tok) return; }
-    if (k < mv.length && !(k in g.q) && !mine()) { await wait(500); if (my !== tok || !alive) return; phase(); const c = await step(); if (!c || my !== tok) return; note.append(row(c)); }
+    for (;;) { if (k >= mv.length) return finish(); if (k in g.q) return ask(); phase(); const own = mine(), c = await step(); if (!c || my !== tok) return; note.append(row(c)); light(c); if (own) break; await wait(c.v ? 700 : 250); if (my !== tok) return; }
+    if (k < mv.length && !(k in g.q) && !mine()) { await wait(bd.over.firstChild || bd.marksEl.firstChild ? 1100 : 500); if (my !== tok || !alive) return; phase(); const c = await step(); if (!c || my !== tok) return; note.append(row(c)); light(c); }
     keep(); if (k >= mv.length) return finish(); ready();
   }
   const ready = () => { foot.classList.remove('off'); const left = Object.keys(g.q).filter(i => +i >= k).length; tools(btn(left ? '問題まで早送り' : '最後まで早送り', skip, 'gr sub'), btn('つぎへ', next, 'gr pri')); };

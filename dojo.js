@@ -1,15 +1,23 @@
 // "勝ちきり道場": start from a winning position and play it out. And "符号ゲーム": find the square quickly.
-import { h, btn, iconBtn, icon, rich, head, pick, wait } from './ui.js';
+import { h, btn, iconBtn, icon, rich, head, pick, wait, sheet } from './ui.js';
 import { S, save, gain } from './store.js';
 import { Board, mini } from './board.js';
 import { ippo } from './mascot.js';
-import { fromSfen, sqName } from './rules.js';
+import { fromSfen, sqName, kingAt, LONG, VALUE } from './rules.js';
+import { room } from './analysis.js';
 import { DOJO } from './puzzles.js';
 import { newGame } from './play.js';
 import { go, back } from './app.js';
 export const RANK = [['寄せ', '玉を追いつめて、詰ますところまで'], ['大きくリード', '駒の差を生かして、安全に勝つ'], ['はっきり有利', '有利を広げてから、玉に迫る'], ['少し有利', 'ここから勝てたら本物の実力']];
 export const beaten = () => Object.keys(S.dojo || {}).length;
 export const dojoLevel = () => Math.min(18, Math.max(5, (S.reco || 1) + 3));
+// what is good about the position, and what to aim for
+const AIM = ['王手をかける前に、**逃げ道をふさぐ手**をさがそう。追いかけるより、ずっと早く詰むよ。', 'あわてなくて大丈夫。**自分の玉が詰まされない**ことだけは1手ごとに確かめて、駒を増やしながら攻めよう。', 'まず、**取られそうな駒**がないか確かめよう。得を守りながら、成った駒で攻めるのがコツ。', '差は少しだけ。**タダで取られない**ことをいちばんに、じっくり差を広げよう。'];
+export function brief(i, st) {
+  const me = st.turn, n = {}, add = (t, s) => { const b = t.length > 1 ? t[1] : t; n[b] = (n[b] || 0) + (s === me ? 1 : -1); }; st.board.forEach(p => p && p.t !== 'K' && add(p.t, p.s)); [0, 1].forEach(s => Object.entries(st.hands[s]).forEach(([t, c]) => { for (let j = 0; j < c; j++) add(t, s); }));
+  const plus = Object.keys(n).filter(t => n[t] > 0 && VALUE[t] >= 3).sort((a, b) => VALUE[b] - VALUE[a]).map(t => LONG[t] + (n[t] > 2 ? `${n[t] / 2 | 0}枚` : '')), pro = st.board.filter(p => p && p.s === me && p.t[0] === '+').length, k = kingAt(st, 1 - me), r = k < 0 ? 9 : room(st.board, k, 1 - me).length;
+  return sheet({ title: 'いま、どこが有利？', body: h('ul.brf', h('li', h('small', '駒の差'), rich(plus.length ? `**${plus.join('・')}**を、相手より多く持っているよ。` : '駒の数は、だいたい同じ。', 'span')), h('li', h('small', '相手の玉'), rich(r <= 2 ? `逃げ道は、あと**${r}マス**。もう少しで詰むよ。` : `逃げ道は**${r}マス**。まだ少し余裕がある。`, 'span')), pro > 0 && h('li', h('small', '成った駒'), rich(`**${pro}枚**が、敵陣ではたらいているよ。`, 'span')), h('li', h('small', 'めざすこと'), rich(AIM[DOJO[i][1]], 'span'))), actions: [['やってみる', 1, 'pri']] });
+}
 export function render(root, arg, name) {
   if (name === 'coord') return coord(root);
   root.append(head('勝ちきり道場', () => back('quiz')), h('div.say', ippo('smile'), h('div.bub', rich(`有利な局面から始めて、**勝つまで**指しきる練習だよ。「勝っていたのに逆転された…」がなくなる！\n相手は、いまのあなたに合わせた**Lv.${dojoLevel()}**。`))));
