@@ -4,6 +4,7 @@ import { S, srsDue, save } from './store.js';
 import { defs } from './board.js';
 import { startSync } from './sync.js';
 import { setEasy } from './words.js';
+import { music } from './music.js';
 const TABS = [['learn', '学ぶ'], ['quiz', '問題'], ['play', '対局'], ['log', '記録'], ['me', 'マイページ']];
 const FULL = new Set(['lesson', 'game', 'puzzle', 'review', 'welcome', 'rush', 'coord', 'model', 'edit', 'tour', 'vs']);
 const FREE = new Set(['welcome', 'support', 'testers', 'puzzle', 'vs']);   // opens from a link even before the first start (a problem sent by a friend, for example)
@@ -24,7 +25,7 @@ async function route() {
   const my = ++seq; let [name, ...rest] = (location.hash.slice(1) || 'learn').split('-'); const arg = rest.join('-'); if (!load[name]) name = 'learn'; if (!S.start && !FREE.has(name)) name = 'welcome';
   let mod; try { mod = await load[name](); } catch (e) { console.error(e); if (my !== seq) return; $('#main').replaceChildren(h('div.wrap', h('p.card.mt2', '画面を読み込めませんでした。もう一度開いてください。'))); return; } if (my !== seq) return;
   closeSheets(); if (clean) { try { clean(); } catch (e) { console.error(e); } clean = null; } const full = FULL.has(name) || !S.start, main = $('#main'); $('#nav').hidden = full; if (!full) drawNav(parent[name] || name); bars();
-  const root = h('div.wrap'); main.className = 's-' + name; main.replaceChildren(root); main.scrollTop = 0; now = name; const c = await mod.render(root, arg, name); if (my === seq) clean = typeof c === 'function' ? c : null; else if (typeof c === 'function') c();
+  const root = h('div.wrap'); main.className = 's-' + name; main.replaceChildren(root); main.scrollTop = 0; now = name; music(name); const c = await mod.render(root, arg, name); if (my === seq) clean = typeof c === 'function' ? c : null; else if (typeof c === 'function') c();
 }
 setEasy(() => !!S.start && ['u1l1', 'u3l1'].includes(S.start.from)); addEventListener('hashchange', route); defs(); theme(); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme);
 route();

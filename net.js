@@ -10,6 +10,7 @@ import { legalLine } from './support.js';
 import { line as tline } from './tickets.js';
 import { netOn, openAs, CLK } from './play.js';
 import { CONFIG } from './config.js';
+import { musicPick } from './music.js';
 import { go, back } from './app.js';
 const J = JSON.stringify, FOE = '友だち', url = id => `${CONFIG.net.replace(/^http/, 'ws').replace(/\/$/, '')}/r/${id}`, linkOf = id => `${CONFIG.site || location.href.split('#')[0]}#vs-${id}`;
 const entry = id => (S.net ||= []).find(x => x.id === id), forget = id => { S.net = (S.net || []).filter(x => x.id !== id); save(true); };
@@ -139,7 +140,7 @@ export function render(root, id) {
   }
   async function resign() { if (await ask('参りました？', 'この対局は、あなたの負けになります。', '参りました', 'まだ指す', 'red') && alive && !M.res) send({ t: 'resign' }); }
   function again() { if (!M.again[M.seat] && send({ t: 'again' })) { M.again = M.again.slice(); M.again[M.seat] = 1; draw(true); if (!M.again[1 - M.seat]) toast('友だちの返事を待っているよ'); } }
-  function menu() { sheet({ title: '棋譜と設定', body: h('div', facts(M), marks(() => { if (!busy) draw(); }), h('div.kf', h('h3', '棋譜'), h('p.small', text.length ? text.map((t, i) => `${i + 1}.${t}`).join('　') : 'まだ指していません'))), actions: [['とじる', 0, 'pri']] }); }
+  function menu() { sheet({ title: '棋譜と設定', body: h('div', h('div.fld.bgm', h('h3', 'BGM'), musicPick()), facts(M), marks(() => { if (!busy) draw(); }), h('div.kf', h('h3', '棋譜'), h('p.small', text.length ? text.map((t, i) => `${i + 1}.${t}`).join('　') : 'まだ指していません'))), actions: [['とじる', 0, 'pri']] }); }
   function finish() {
     const r = M.res, win = r.w < 0 ? 0 : r.w === M.side ? 1 : -1, gid = `${id}-${M.g}`, many = L.length >= 10, news = E.done !== M.g; lock?.release(); draw(); notes(); if (!news || told === M.g) return; told = M.g;
     if (L.length && !S.games.some(x => x.id === gid)) { S.games.unshift({ id: gid, at: Date.now(), mode: 'net', hc: M.hc, human: M.side, names: [0, 1].map(who), moves: L.slice(), win, w: r.w, end: words(r) }); if (S.games.length > 200) S.games.length = 200; if (L.length >= 16) gain(win === 1 ? 25 : 12, 'g'); } E.done = M.g; save(true); if (win === 1) cheer();

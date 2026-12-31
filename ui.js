@@ -38,6 +38,7 @@ const I = {
   ticket: '<path d="M3.500 7h17v3.300a1.900 1.900 0 0 0 0 3.400V17h-17v-3.300a1.900 1.900 0 0 0 0-3.400z"/><path d="M14.500 7.500v1.600M14.500 11.200v1.600M14.500 14.900v1.600"/>',
   video: '<rect x="3.500" y="5.500" width="17" height="13" rx="2.500"/><path d="m10.200 9.200 4.800 2.800-4.800 2.800z" fill="currentColor"/>',
   heart: '<path d="M12 20.5C7 16.9 3.5 13.6 3.5 9.4A4.5 4.5 0 0 1 12 7.2a4.5 4.5 0 0 1 8.5 2.2c0 4.2-3.5 7.5-8.5 11.1z"/>',
+  note: '<path d="M9.200 17.800V6l10.300-2.200v11.800"/><circle cx="6.700" cy="17.800" r="2.500"/><circle cx="17" cy="15.600" r="2.500"/>', mute: '<path d="M9.200 17.800v-6.600M9.200 6.500V6l10.300-2.200v11.300"/><circle cx="6.700" cy="17.800" r="2.500"/><path d="m4 4 16.500 16.500"/>',
   first: '<path d="M18.5 5 11 12l7.5 7M6 5v14"/>', last: '<path d="m5.5 5 7.5 7-7.5 7M18 5v14"/>', shield: '<path d="M12 3.5 19.5 6v6c0 4.6-3.2 7.4-7.5 9-4.3-1.6-7.5-4.4-7.5-9V6z"/>', eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>', plus: '<path d="M12 5v14M5 12h14"/>',
 };
 export const icon = (n, cls = '') => h('span', { class: 'ic ' + cls, 'aria-hidden': 'true', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${I[n] || ''}</svg>` });

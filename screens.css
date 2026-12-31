@@ -212,3 +212,8 @@ button.card.mk1{display:flex;align-items:center;gap:12px;width:100%;padding:12px
 .s-vs.foe0 .who[data-s="0"]::after,.s-vs.foe1 .who[data-s="1"]::after{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:#35b36b;border:1.5px solid var(--card);margin-left:2px}.s-vs.alone .who::after{background:var(--sub)!important;opacity:.55}
 /* 友だち対戦が開くまでの「準備中」 */
 .seg button small.soon { display: block; font-size: 10px; line-height: 1.2; font-weight: 700; opacity: .7; }
+/* BGM */
+.mus { gap: 6px; }
+.mus .ic { width: 19px; height: 19px; }
+.sheet .fld.bgm { padding-bottom: 14px; }
+@media (max-width: 350px) { .rec { flex-wrap: wrap; } .rec > .btn { width: 100%; } }   /* the recommended opponent on very narrow phones: the button gets its own line */

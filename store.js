@@ -2,7 +2,7 @@
 import { today } from './ui.js';
 const KEY = 'ippo-v1';
 const fresh = () => ({ v: 1, at: 0, born: Date.now(), start: null, goal: 1, days: {}, xp: 0, lessons: {}, solved: {}, srs: [], rate: { r: 600, n: 0 }, rush: 0, coord: 0, elo: null, tips: {}, dojo: {}, col: {}, quest: null, edit: '', lv: {}, reco: 1, game: null, games: [], net: [], badges: {},
-  set: { speed: 700, sound: true, koma: 'ichi', board: 'kaya', mode: 'auto', check: true, guard: false, danger: false, gauge: false, explain: false, coords: true, big: false } });
+  set: { speed: 700, sound: true, bgm: 0, koma: 'ichi', board: 'kaya', mode: 'auto', check: true, guard: false, danger: false, gauge: false, explain: false, coords: true, big: false } });
 let mem = null; const subs = new Set();
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };

@@ -4,11 +4,12 @@ import { GLYPH, GLYPH2 } from './glyphs.js';
 import { S } from './store.js';
 import { STEPS, SLIDES, NAME, LONG, HAND_ORDER, legalMoves, inCheck, kingAt, sqName, ZEN, KAN, loose, exchange, apply, VALUE } from './rules.js';
 
-// ----- the only sound in the app: a piece meeting the board -----
+// ----- the one sound of the app: a piece meeting the board (the music, which is off at first, is in music.js) -----
 let ac;
-export function unlock() { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); } catch {} }
+export const audio = () => ac;
+export function unlock() { try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.onstatechange = () => dispatchEvent(new Event('ippo-audio')); } if (ac.state !== 'running' && !document.hidden) ac.resume(); } catch {} }
 export function clack() {
-  if (!ac || !S.set.sound) return; const t = ac.currentTime, n = ac.sampleRate * .09 | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+  if (!ac || !S.set.sound || document.hidden) return; const t = ac.currentTime, n = ac.sampleRate * .09 | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
   for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ac.sampleRate * .006));
   for (const [f, q, g] of [[1100, 9, 2.5], [2600, 6, 1.7], [420, 7, 1.5]]) { const s = ac.createBufferSource(), k = ac.createBiquadFilter(), v = ac.createGain(); s.buffer = b; k.type = 'bandpass'; k.frequency.value = f * (.97 + Math.random() * .06); k.Q.value = q; v.gain.value = g; s.connect(k).connect(v).connect(ac.destination); s.start(t); }
 }
