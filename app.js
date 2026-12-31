@@ -1,5 +1,5 @@
 // Start-up and navigation. Every screen is a module with render(root, arg) and may return a clean-up function.
-import { $, h, icon, closeSheets, closeTop } from './ui.js';
+import { $, h, icon, closeSheets, closeTop, toast } from './ui.js';
 import { S, srsDue, save } from './store.js';
 import { defs } from './board.js';
 import { startSync } from './sync.js';
@@ -28,4 +28,6 @@ async function route() {
 }
 setEasy(() => !!S.start && ['u1l1', 'u3l1'].includes(S.start.from)); addEventListener('hashchange', route); defs(); theme(); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme);
 route();
+// the browser version has just switched to a newer one (app/site/update.js and sw.js)
+try { const q = /[?&]up=/.test(location.search), k = 'ippo-up'; if (q) history.replaceState(null, '', location.pathname + location.hash); if (q || sessionStorage.getItem(k)) { sessionStorage.removeItem(k); setTimeout(() => toast('新しい版になったよ'), 700); } } catch {}
 startSync(() => { theme(); if (!FULL.has(now) || now === 'welcome') { if (now === 'welcome') go('learn', true); else route(); } });

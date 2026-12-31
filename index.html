@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-build="2026年12月31日 16:59">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -23,6 +23,27 @@
 <body>
 <div id="app"><main id="main"><div class="wrap"><div class="boot"><svg viewBox="0 0 100 110" width="96" aria-hidden="true"><path d="M50 2 84 18l12 84H4L16 18z" fill="#f2cf8c" stroke="#b98a3e" stroke-width="2"/></svg><p>歩み将棋</p></div></div></main><nav id="nav" hidden></nav></div>
 <script type="module" src="app.js"></script>
-<script>if("serviceWorker"in navigator&&/^(https:|http:\/\/localhost)/.test(location.href)&&!window.Capacitor&&!window.IppoHost){const s=navigator.serviceWorker,had=s.controller;let mine=0;s.register("sw.js").then(r=>{const go=()=>setTimeout(()=>{mine=1;r.waiting&&r.waiting.postMessage("go")},150);if(had&&r.waiting)document.readyState==="complete"?go():addEventListener("load",go)}).catch(()=>{});if(had)s.addEventListener("controllerchange",()=>{if(mine)location.reload();else addEventListener("hashchange",()=>location.reload(),{once:true})})}</script>
+<script>(() => {
+if (!('serviceWorker' in navigator) || !/^(https:|http:\/\/localhost)/.test(location.href) || window.Capacitor || window.IppoHost) return;
+const s = navigator.serviceWorker, $ = q => document.querySelector(q);
+let reg = null, old = !!s.controller, how = '', timer = 0, touched = 0, looked = Date.now(), asked = false, sent = false;
+const calm = () => { const n = $('#nav'), m = $('#main'); return asked || !!n && !n.hidden && !$('.veil') && (document.hidden || m.scrollTop < 40 && Date.now() - touched > 2000); };
+const reload = () => { try { sessionStorage.setItem('ippo-up', '1'); } catch {} location.reload(); };
+const tick = () => { if (!calm()) return; clearInterval(timer); timer = 0; if (how === 'go' && reg.waiting) { sent = true; reg.waiting.postMessage('go'); } else reload(); };
+const want = k => { how = k; if (!timer) timer = setInterval(tick, 500); tick(); };
+const see = w => w && w.addEventListener('statechange', () => { if (w.state === 'installed' && s.controller) want('go'); });
+const start = () => s.register('sw.js').then(r => { reg = r; if (r.waiting && s.controller) want('go'); see(r.installing); r.addEventListener('updatefound', () => see(r.installing)); }).catch(() => {});
+const look = () => { if (reg && !document.hidden && Date.now() - looked > 60000) { looked = Date.now(); reg.update().catch(() => {}); } };
+s.addEventListener('controllerchange', () => { if (!old) old = true; else if (sent) reload(); else want('load'); });
+document.addEventListener('visibilitychange', look); setInterval(look, 18e5);
+for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => { touched = Date.now(); }, { capture: true, passive: true });
+if (old || document.readyState === 'complete') start(); else addEventListener('load', start);
+window.ippoCheck = async () => {
+if (!reg) return 'off'; looked = Date.now(); try { await reg.update(); } catch { return 'off'; }
+const w = reg.installing || reg.waiting; if (!w && !how) return 'same';
+while (w && w.state === 'installing') await new Promise(done => w.addEventListener('statechange', done, { once: true }));
+if (w && w.state === 'redundant') return 'off'; asked = true; if (w) want('go'); else tick(); return 'new';
+};
+})();</script>
 </body>
 </html>
