@@ -23,8 +23,10 @@ export const onSave = f => subs.add(f);
 addEventListener('pagehide', () => { if (mem && mem.at) write(KEY, mem); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && mem && mem.at) write(KEY, mem); });
 export const dump = () => (mem ||= load());
-export function replace(d) { if (!d || d.v !== 1 || typeof d.lessons !== 'object') return false; mem = Object.assign(fresh(), d); mem.set = Object.assign(fresh().set, d.set); save(true); return true; }
-export function wipe() { mem = fresh(); save(true); }
+// set.stats === false: this device is not counted (the switch on 「このアプリについて」, app/site/stats.js). That stays, whatever happens to the rest.
+const quiet = f => { const off = (mem ||= load()).set.stats === false; f(); if (off) mem.set.stats = false; save(true); };
+export function replace(d) { if (!d || d.v !== 1 || typeof d.lessons !== 'object') return false; quiet(() => { mem = Object.assign(fresh(), d); mem.set = Object.assign(fresh().set, d.set); }); return true; }
+export function wipe() { quiet(() => { mem = fresh(); }); }
 
 // ----- days, xp, rank -----
 export function day(k = today()) { return S.days[k] ||= { xp: 0, l: 0, q: 0, g: 0 }; }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" data-build="2027年1月1日 2:22">
+<html lang="ja" data-build="2027年1月1日 12:19">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -49,8 +49,9 @@ if (w && w.state === 'redundant') return 'off'; asked = true; if (w) want('go');
 })();</script>
 <script>(() => {
 if (location.origin !== 'https://ayumi-shogi.github.io' || /[?&]up=/.test(location.search)) return;
-addEventListener('load', () => setTimeout(() => {
+addEventListener('load', () => setTimeout(async () => {
 if (performance.getEntriesByType('navigation')[0]?.type === 'reload') return;
+try { if ((await import('./store.js')).S.set.stats === false) return; } catch { return; }
 const s = document.createElement('script'); s.type = 'module'; s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
 s.dataset.cfBeacon = JSON.stringify({ token: 'a9205d78b1e74577bf0d1b605614119a', spa: false }); document.body.append(s);
 }));
