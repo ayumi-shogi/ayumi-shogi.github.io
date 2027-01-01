@@ -6,7 +6,7 @@ import { terms, privacy, DATE, PDATE } from './legal.js';
 import { hasAds } from './ads.js';
 import { go, back } from './app.js';
 const store = !!(window.IppoHost || window.Capacitor), claude = !!window.claude, out = !claude && !CONFIG.preview;   // out: this copy is one that people get, so the pages outside exist
-export const hasStats = !!CONFIG.stats && !store && !claude && !CONFIG.off;   // only the browser version counts how often it is opened (app/site/stats.js, put in by tools/web.sh)
+export const hasStats = !!CONFIG.stats && !store && !claude && !CONFIG.off, hasCount = hasStats && !!CONFIG.count;   // only the browser version counts how often it is opened, and what is used (app/site/stats.js, put in by tools/web.sh)
 const PLAY = 'https://play.google.com/store/apps/details?id=' + CONFIG.id, money = store ? CONFIG.storeSupport : CONFIG.support, name = store ? CONFIG.storeSupportName : CONFIG.supportName, hint = store ? '' : CONFIG.supportHint || '', here = store ? PLAY : CONFIG.site || location.href.split('#')[0];
 export const supportCard = () => !CONFIG.off && h('button.card.spc', { type: 'button', onclick: () => go('support') }, ippo('joy'), h('span', h('b', '開発を応援する'), h('small', store ? '気に入ったら、応援してくれるとうれしいです' : 'ぜんぶ無料で遊べます。気に入ったら、応援してね')), icon('next'));
 export const testerCard = () => !store && CONFIG.testers && !/iPhone|iPad/.test(navigator.userAgent) && h('button.card.spc', { type: 'button', onclick: () => go('testers') }, ippo('think'), h('span', h('b', 'Android版のテスターを募集中'), h('small', '14日間、ためしてくれる人をさがしています')), icon('next'));
@@ -32,7 +32,7 @@ function testers(root) {
 }
 // Terms and privacy, readable inside the app.
 export function legal(which) {
-  const o = { mail: CONFIG.mail, ads: hasAds, net: !!CONFIG.net, stats: hasStats }, T = which === 'terms' ? ['利用規約', terms(o), DATE] : ['プライバシーポリシー', privacy(o), PDATE];
+  const o = { mail: CONFIG.mail, ads: hasAds, net: !!CONFIG.net, stats: hasStats, count: hasCount }, T = which === 'terms' ? ['利用規約', terms(o), DATE] : ['プライバシーポリシー', privacy(o), PDATE];
   return sheet({ title: T[0], wide: true, body: h('div.lgl', h('p.sub', `最終更新日：${T[2]}`), T[1].map(([t, ...ls]) => [h('h3', t), ls.map(l => Array.isArray(l) ? h('ul.note', l.map(x => h('li', x))) : h('p', l))])), actions: [['とじる', 1, 'pri']] });
 }
 export const legalLine = verb => !CONFIG.off && h('p.agr', verb, h('button', { type: 'button', onclick: () => legal('terms') }, '利用規約'), 'と', h('button', { type: 'button', onclick: () => legal('privacy') }, 'プライバシーポリシー'), 'に同意したことになります。');

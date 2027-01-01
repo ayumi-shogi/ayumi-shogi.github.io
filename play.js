@@ -19,10 +19,10 @@ let want = ''; export const openAs = m => { want = m; };   // the kind of game t
 let o = null; const favOf = c => c.fav ? `得意戦法は「${opening(c.fav).name}」　` : '指し方と攻略のヒント　';
 const TG = [['explain', '解説つき（練習モード）', '1手ごとに、良い・悪いの理由とおすすめを表示', '解説'], ['guard', 'うっかり防止', '大事な駒が取られそうな手の前に確認', 'うっかり防止'], ['danger', 'あぶない所を赤で表示', '取られそうな自分の駒に赤い点。動かす先も、駒を損するマスは赤くなる', '赤い印'], ['gauge', '勝ちやすさのバー', 'いまの形勢を%で表示', '勝ちやすさ']];
 const HN = { none: 'おたがい全部の駒を使う', '10': '相手は歩と玉だけ' };
-// starts a game; c: mode, level, max, sec, side ('0','1','r'), hc, guide. swap = replace the current page in the history
+// starts a game; c: mode, level, max, sec, side ('0','1','r'), hc, guide. swap = replace the current page in the history. window.ippoCount: only the website has it, it counts how often something is used (app/site/stats.js)
 export async function newGame(c, swap) {
   if (S.game && S.game.moves.length > 3 && !await ask('新しい対局をはじめる？', '途中の対局は消えてしまいます。', 'はじめる', 'もどる')) return; c = { mode: 'ai', sec: 10, hc: 'none', side: '0', ...c }; const set = S.set, ai = c.mode === 'ai', human = !ai ? null : c.hc !== 'none' ? 0 : c.side === 'r' ? (Math.random() < .5 ? 0 : 1) : +c.side;
-  S.game = { mode: ai ? 'ai' : 'two', level: c.max ? 21 : +c.level, sec: +c.sec, human, hc: c.hc, base: c.base, dojo: c.dojo, foe: c.foe || '', guide: ai && c.guide || null, explain: ai && set.explain, guard: ai && set.guard, danger: set.danger, gauge: set.gauge, flip: ai && human === 1, moves: [], at: Date.now(), ...(ai ? {} : { clk: c.clk || '', autoflip: !!c.spin, names: (S.names || []).some(Boolean) ? [0, 1].map(s => S.names[s] || (s ? '後手' : '先手')) : undefined }) }; save(true); (swap ? back : go)('game');
+  S.game = { mode: ai ? 'ai' : 'two', level: c.max ? 21 : +c.level, sec: +c.sec, human, hc: c.hc, base: c.base, dojo: c.dojo, foe: c.foe || '', guide: ai && c.guide || null, explain: ai && set.explain, guard: ai && set.guard, danger: set.danger, gauge: set.gauge, flip: ai && human === 1, moves: [], at: Date.now(), ...(ai ? {} : { clk: c.clk || '', autoflip: !!c.spin, names: (S.names || []).some(Boolean) ? [0, 1].map(s => S.names[s] || (s ? '後手' : '先手')) : undefined }) }; save(true); window.ippoCount?.('game-' + (ai ? S.game.level : 'two')); (swap ? back : go)('game');
 }
 // who the opponent is, how they like to play and what helps against them
 export function profile(c) {
